@@ -170,12 +170,7 @@ def _build_diabetes_tree(output_path: str, dpi: int) -> None:
     y_diabetes = diabetes_frame["target"].astype("float64").rename(
         "Disease progression"
     )
-    regression_tree = sigma.RegressionTree(
-        test_type="monte_carlo",
-        resamples=2000,
-        random_state=123,
-        reverse_order=True,
-    )
+    regression_tree = sigma.RegressionTree(random_state=123)
     _build_and_export_tree(
         regression_tree,
         X_diabetes,
@@ -183,7 +178,7 @@ def _build_diabetes_tree(output_path: str, dpi: int) -> None:
         output_path,
         dpi,
         precision=1,
-        orientation="left-to-right",
+        compact=True,
     )
 
 
@@ -230,11 +225,7 @@ def _build_titanic_tree(output_path: str, dpi: int) -> None:
         ),
         name="Survival",
     )
-    classification_tree = sigma.ClassificationTree(
-        test_type="monte_carlo",
-        resamples=2000,
-        random_state=123,
-    )
+    classification_tree = sigma.ClassificationTree(random_state=123)
     _build_and_export_tree(
         classification_tree,
         X_titanic,
@@ -312,6 +303,7 @@ def _build_german_credit_tree(output_path: str, dpi: int) -> None:
         output_path,
         dpi,
         precision=1,
+        compact=True,
     )
 
 
@@ -367,6 +359,7 @@ def _build_insurance_tree(output_path: str, dpi: int) -> None:
         output_path,
         dpi,
         precision=0,
+        compact=True,
         orientation="left-to-right",
     )
 
@@ -427,12 +420,7 @@ def _build_breast_cancer_tree(output_path: str, dpi: int) -> None:
         ),
         "event": breast_cancer_dataframe["cens"].astype("float64"),
     })
-    survival_tree = sigma.SurvivalTree(
-        test_type="monte_carlo",
-        resamples=2000,
-        random_state=123,
-        metrics=("median", ("survival", 5.0, "years")),
-    )
+    survival_tree = sigma.SurvivalTree(random_state=123)
     _build_and_export_tree(
         survival_tree,
         X_breast_cancer,
@@ -547,6 +535,7 @@ def _build_telco_churn_tree(output_path: str, dpi: int) -> None:
         output_path,
         dpi,
         precision=0,
+        compact=True,
         orientation="left-to-right",
     )
 
@@ -680,6 +669,7 @@ def _build_movielens_tree(output_path: str, dpi: int) -> None:
         output_path,
         dpi,
         precision=2,
+        compact=True,
         orientation="left-to-right",
         top_displayed_items=1,
     )
@@ -799,11 +789,7 @@ def _build_sushi_tree(output_path: str, dpi: int) -> None:
             {"0": False, "1": True}
         ).astype(bool),
     })
-    ranking_tree = sigma.RankingTree(
-        random_state=123,
-        max_depth=3,
-        ci_method="gaussian_multiplier",
-    )
+    ranking_tree = sigma.RankingTree(max_depth=3, random_state=123)
     _build_and_export_tree(
         ranking_tree,
         X_sushi,
@@ -811,7 +797,6 @@ def _build_sushi_tree(output_path: str, dpi: int) -> None:
         output_path,
         dpi,
         precision=2,
-        orientation="left-to-right",
     )
 
 
@@ -824,19 +809,16 @@ def _build_and_export_tree(
     precision: int,
     orientation: str = "top-down",
     top_displayed_items: None | int = None,
+    compact: bool = False,
 ) -> None:
-    """Fit tree on (X, y), print its text, and write the tree and response PNGs."""
+    """Fit tree on (X, y), print its text, and write the tree and response PNGs,
+    rendering the compacted tree when compact is true.
+    """
     fit_start = time.perf_counter()
     tree.fit(X, y)
     elapsed = time.perf_counter() - fit_start
     print(f"Fitted in {elapsed:.1f}s")
-    compacted = tree.compact()
-    original_node_count = len(tree.nodes_)
-    compacted_node_count = len(compacted.nodes_)
-    if compacted_node_count < original_node_count:
-        display_tree = compacted
-    else:
-        display_tree = tree
+    display_tree = tree.compact() if compact else tree
     text = display_tree.to_text(
         precision=precision, top_displayed_items=top_displayed_items
     )

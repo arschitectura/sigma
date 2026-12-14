@@ -204,17 +204,17 @@ tree.to_image("png", "titanic_response.png", kind="response")
 ```
                                                  Died proba.        Survived proba. Obs. count Obs. share Split p-value Leaf index
                                       ---------------------- ---------------------- ---------- ---------- ------------- ----------
-All records                           59.6% (55.9% to 63.1%) 40.4% (36.9% to 44.1%)        712     100.0%         0.02%
-├── Passenger class is "1st" or "2nd" 43.1% (38.1% to 48.3%) 56.9% (51.7% to 61.9%)        357      50.1%         0.02%
+All records                           59.6% (55.9% to 63.1%) 40.4% (36.9% to 44.1%)        712     100.0%       <1e-300
+├── Passenger class is "1st" or "2nd" 43.1% (38.1% to 48.3%) 56.9% (51.7% to 61.9%)        357      50.1%       <1e-300
 │   ├── Sex is "female"                 5.7% (2.9% to 10.2%) 94.3% (89.8% to 97.1%)        157      22.1%                        6
-│   └── Sex is "male"                 72.5% (66.0% to 78.3%) 27.5% (21.7% to 34.0%)        200      28.1%         0.08%
-│       ├── Passenger class is "1st"  60.4% (50.7% to 69.5%) 39.6% (30.5% to 49.3%)        101      14.2%         1.02%
+│   └── Sex is "male"                 72.5% (66.0% to 78.3%) 27.5% (21.7% to 34.0%)        200      28.1%         0.04%
+│       ├── Passenger class is "1st"  60.4% (50.7% to 69.5%) 39.6% (30.5% to 49.3%)        101      14.2%         2.93%
 │       │   ├── Age <= 53.0           53.2% (42.2% to 63.9%) 46.8% (36.1% to 57.8%)         79      11.1%                        5
 │       │   └── Age > 53.0            86.4% (67.9% to 96.0%)  13.6% (4.0% to 32.1%)         22       3.1%                        2
-│       └── Passenger class is "2nd"  84.8% (76.8% to 90.9%)  15.2% (9.1% to 23.2%)         99      13.9%         0.62%
+│       └── Passenger class is "2nd"  84.8% (76.8% to 90.9%)  15.2% (9.1% to 23.2%)         99      13.9%         0.45%
 │           ├── Age <= 12.0                 0% (0% to 23.8%)   100% (76.2% to 100%)          9       1.3%                        7
 │           └── Age > 12.0            93.3% (86.8% to 97.2%)   6.7% (2.8% to 13.2%)         90      12.6%                        1
-└── Passenger class is "3rd"          76.1% (71.4% to 80.3%) 23.9% (19.7% to 28.6%)        355      49.9%         0.02%
+└── Passenger class is "3rd"          76.1% (71.4% to 80.3%) 23.9% (19.7% to 28.6%)        355      49.9%      2.31e-09
     ├── Sex is "female"               53.9% (44.3% to 63.4%) 46.1% (36.6% to 55.7%)        102      14.3%                        4
     └── Sex is "male"                 85.0% (80.2% to 89.0%) 15.0% (11.0% to 19.8%)        253      35.5%                        3
 ```
@@ -232,42 +232,32 @@ All records                           59.6% (55.9% to 63.1%) 40.4% (36.9% to 44.
 
 Predicting one-year disease progression with a Bayesian-bootstrap 95%
 confidence interval at each node - surfaces BMI, triglycerides, and blood
-pressure. BMI splits recursively, so the example calls `compact()` (see
-section 6.6) to fold that chain into one multi-way node.
+pressure. Triglycerides split twice in a row under the lower BMI branch, so
+the example calls `compact()` (see section 6.6) to fold that chain into one
+multi-way node.
 
 ```python
-tree = sigma.RegressionTree(
-    test_type="monte_carlo",
-    resamples=2000,
-    random_state=123,
-    reverse_order=True,
-)
+tree = sigma.RegressionTree(random_state=123)
 tree.fit(X, y)
 compact_tree = tree.compact()
 print(compact_tree.to_text(precision=1))
-compact_tree.to_image(
-    "png", "diabetes.png", orientation="left-to-right", precision=1
-)
+compact_tree.to_image("png", "diabetes.png", precision=1)
 compact_tree.to_image("png", "diabetes_response.png", kind="response")
 ```
 
 ```
-                                       Disease progression mean Obs. count Obs. share Split p-value Leaf index
-                                       ------------------------ ---------- ---------- ------------- ----------
-All records                              152.1 (145.1 to 159.4)        442     100.0%
-├── BMI <= 24.4                           105.0 (97.6 to 112.9)        165      37.3%         0.05%
-│   ├── Triglycerides (log) <= 4.6         93.9 (86.7 to 101.4)        123      27.8%                        8
-│   └── Triglycerides (log) > 4.6        137.7 (121.6 to 153.6)         42       9.5%                        6
-├── 24.4 < BMI <= 27.2                   144.0 (131.5 to 157.1)        112      25.3%         0.05%
-│   ├── Total-to-HDL ratio <= 4.8        118.4 (104.3 to 133.9)         65      14.7%         0.05%
-│   │   ├── Triglycerides (log) <= 4.8    102.2 (89.5 to 116.4)         53      12.0%                        7
-│   │   └── Triglycerides (log) > 4.8    190.0 (162.1 to 217.8)         12       2.7%                        3
-│   └── Total-to-HDL ratio > 4.8         179.3 (160.8 to 197.9)         47      10.6%                        4
-└── BMI > 27.2                           204.8 (193.8 to 215.4)        165      37.3%         0.05%
-    ├── Blood pressure <= 111.8          189.3 (176.8 to 201.6)        124      28.1%         0.05%
-    │   ├── Triglycerides (log) <= 5.1   171.1 (156.4 to 186.8)         80      18.1%                        5
-    │   └── Triglycerides (log) > 5.1    222.5 (205.0 to 238.2)         44      10.0%                        2
-    └── Blood pressure > 111.8           251.4 (235.1 to 265.8)         41       9.3%                        1
+                                         Disease progression mean Obs. count Obs. share Split p-value Leaf index
+                                         ------------------------ ---------- ---------- ------------- ----------
+All records                                152.1 (145.1 to 159.4)        442     100.0%       <1e-300
+├── BMI > 27.2                             204.8 (193.8 to 215.4)        165      37.3%      2.12e-06
+│   ├── Blood pressure > 111.8             251.4 (235.3 to 266.0)         41       9.3%                        6
+│   └── Blood pressure <= 111.8            189.3 (177.3 to 201.5)        124      28.1%         0.02%
+│       ├── Triglycerides (log) > 5.1      222.5 (205.1 to 238.3)         44      10.0%                        5
+│       └── Triglycerides (log) <= 5.1     171.1 (156.6 to 186.7)         80      18.1%                        4
+└── BMI <= 27.2                            120.8 (113.7 to 128.3)        277      62.7%
+    ├── Triglycerides (log) > 4.6          160.4 (148.4 to 172.7)        104      23.5%                        3
+    ├── 4.2 < Triglycerides (log) <= 4.6    105.8 (96.8 to 115.1)        107      24.2%                        2
+    └── Triglycerides (log) <= 4.2            82.7 (73.9 to 92.5)         66      14.9%                        1
 ```
 
 <table>
@@ -286,10 +276,7 @@ confidence interval at each node - splits on positive lymph nodes,
 hormone therapy, and progesterone receptor level.
 
 ```python
-tree = sigma.SurvivalTree(
-    random_state=123,
-    metrics=("median", ("survival", 5.0, "years")),
-)
+tree = sigma.SurvivalTree(random_state=123)
 tree.fit(X, y)
 print(tree.to_text(precision=1))
 tree.to_image("png", "breast_cancer.png", precision=1)
@@ -297,21 +284,15 @@ tree.to_image("png", "breast_cancer_response.png", kind="response")
 ```
 
 ```
-                                              Median Recurrence-free years    Survival at 5 years Obs. count Obs. share Split p-value Leaf index
-                                              ---------------------------- ---------------------- ---------- ---------- ------------- ----------
-All records                                               4.9 (4.2 to 5.5) 49.2% (44.6% to 53.6%)        686     100.0%         0.02%
-├── Tumor size <= 19                              unknown (5.4 to unknown) 65.6% (55.4% to 73.9%)        135      19.7%         0.04%
-│   ├── Positive lymph nodes <= 2                 unknown (unknown bounds) 80.7% (68.2% to 88.7%)         77      11.2%                        7
-│   └── Positive lymph nodes > 2                          4.7 (2.6 to 5.5) 44.7% (29.2% to 59.1%)         58       8.5%         3.52%
-│       ├── Age > 41                                  5.4 (3.5 to unknown) 54.6% (36.2% to 69.8%)         49       7.1%                        5
-│       └── Age <= 41                                     1.3 (0.7 to 3.2)          0% (0% to 0%)          9       1.3%                        1
-└── Tumor size > 19                                       4.3 (3.7 to 5.0) 44.9% (39.7% to 49.9%)        551      80.3%         0.02%
-    ├── Positive lymph nodes <= 4                     5.7 (4.8 to unknown) 54.7% (47.7% to 61.0%)        332      48.4%         1.10%
-    │   ├── Hormone therapy is true               unknown (5.6 to unknown) 67.7% (56.3% to 76.7%)        114      16.6%                        6
-    │   └── Hormone therapy is false                  4.8 (3.9 to unknown) 47.1% (38.3% to 55.4%)        218      31.8%                        4
-    └── Positive lymph nodes > 4                          2.4 (2.0 to 3.1) 29.9% (22.6% to 37.5%)        219      31.9%         0.10%
-        ├── Progesterone receptor level > 24              4.1 (2.7 to 5.5) 43.8% (31.4% to 55.4%)        107      15.6%                        3
-        └── Progesterone receptor level <= 24             1.7 (1.4 to 2.2) 17.3% (10.0% to 26.3%)        112      16.3%                        2
+                                          Median Recurrence-free years Obs. count Obs. share Split p-value Leaf index
+                                          ---------------------------- ---------- ---------- ------------- ----------
+All records                                           4.9 (4.2 to 5.5)        686     100.0%      5.36e-13
+├── Positive lymph nodes <= 3                 unknown (5.6 to unknown)        376      54.8%         3.46%
+│   ├── Hormone therapy is true               unknown (6.5 to unknown)        128      18.7%                        4
+│   └── Hormone therapy is false                  5.7 (4.8 to unknown)        248      36.2%                        3
+└── Positive lymph nodes > 3                          2.7 (2.3 to 3.4)        310      45.2%         0.09%
+    ├── Progesterone receptor level > 20              4.7 (3.2 to 5.5)        166      24.2%                        2
+    └── Progesterone receptor level <= 20             1.7 (1.4 to 2.2)        144      21.0%                        1
 ```
 
 <table>
@@ -328,40 +309,32 @@ All records                                               4.9 (4.2 to 5.5) 49.2%
 Predicting per-item Plackett-Luce expected rank with a Bayesian-bootstrap
 95% confidence interval at each node - surfaces sex and age group as the
 strongest demographic drivers of sushi preference among 5000 Japanese
-respondents ranking ten classic sushi. Age group splits recursively on the
-male side, so the example calls `compact()` (see section 6.6) to fold that
-chain into one multi-way node.
+respondents ranking ten classic sushi.
 
 ```python
-tree = sigma.RankingTree(
-    pca_components=10,
-    random_state=123,
-    max_depth=3,
-)
+tree = sigma.RankingTree(max_depth=3, random_state=123)
 tree.fit(X, rankings)
-compact_tree = tree.compact()
-print(compact_tree.to_text(precision=2))
-compact_tree.to_image(
-    "png", "sushi.png", orientation="left-to-right", precision=2
-)
-compact_tree.to_image("png", "sushi_response.png", kind="response")
+print(tree.to_text(precision=2))
+tree.to_image("png", "sushi.png", precision=2)
+tree.to_image("png", "sushi_response.png", kind="response")
 ```
 
 ```
                                                                                                                               Ebi rank          Anago rank         Maguro rank            Uni rank         Tamago rank Obs. count Obs. share Split p-value Leaf index
                                                                                                                    ------------------- ------------------- ------------------- ------------------- ------------------- ---------- ---------- ------------- ----------
-All records                                                                                                        4.94 (4.86 to 5.01) 5.39 (5.32 to 5.46) 4.37 (4.31 to 4.43) 6.07 (5.98 to 6.16) 3.24 (3.15 to 3.31)       5000     100.0%       <1e-300
-├── Gender is "male"                                                                                               5.16 (5.05 to 5.25) 5.15 (5.06 to 5.28) 4.22 (4.11 to 4.33) 5.66 (5.50 to 5.77) 2.90 (2.82 to 3.01)       2373      47.5%
-│   ├── Age group is "30-39"                                                                                       5.27 (5.14 to 5.43) 5.04 (4.83 to 5.23) 4.31 (4.18 to 4.45) 5.53 (5.30 to 5.75) 2.83 (2.71 to 2.99)        830      16.6%                        6
-│   ├── Age group is "40-49", "50-59", or "60+"                                                                    5.21 (5.04 to 5.39) 5.28 (5.12 to 5.45) 4.29 (4.15 to 4.44) 5.03 (4.80 to 5.23) 2.96 (2.81 to 3.13)        884      17.7%         0.60%
-│   │   ├── Childhood region is "Tohoku", "Hokuriku", "Kanto+Shizuoka", "Nagoya", "Kinki", "Chugoku", or "Okinawa" 5.31 (5.13 to 5.50) 5.17 (4.97 to 5.34) 4.29 (4.14 to 4.43) 5.10 (4.88 to 5.33) 2.94 (2.76 to 3.15)        735      14.7%                        7
-│   │   └── Childhood region is "Hokkaido", "Shikoku", "Kyushu", or "abroad"                                       4.74 (4.36 to 5.13) 5.81 (5.37 to 6.23) 4.32 (3.98 to 4.66) 4.67 (4.23 to 5.19) 3.03 (2.66 to 3.35)        149       3.0%                        3
-│   └── Age group is "15-19" or "20-29"                                                                            4.96 (4.78 to 5.14) 5.14 (4.95 to 5.34) 4.01 (3.84 to 4.17) 6.54 (6.30 to 6.73) 2.93 (2.73 to 3.15)        659      13.2%                        5
-└── Gender is "female"                                                                                             4.73 (4.64 to 4.82) 5.62 (5.53 to 5.72) 4.52 (4.43 to 4.59) 6.44 (6.32 to 6.55) 3.54 (3.43 to 3.66)       2627      52.5%       <1e-300
-    ├── Age group is "20-29", "30-39", "40-49", "50-59", or "60+"                                                  4.73 (4.63 to 4.82) 5.55 (5.44 to 5.66) 4.56 (4.48 to 4.65) 6.30 (6.13 to 6.41) 3.57 (3.46 to 3.68)       2429      48.6%       <1e-300
-    │   ├── Childhood region is "Hokuriku", "Kanto+Shizuoka", "Kinki", "Chugoku", "Kyushu", or "abroad"            4.90 (4.78 to 5.01) 5.43 (5.28 to 5.57) 4.54 (4.46 to 4.63) 6.44 (6.31 to 6.59) 3.50 (3.38 to 3.62)       1833      36.7%                        4
-    │   └── Childhood region is "Hokkaido", "Tohoku", "Nagoya", "Shikoku", or "Okinawa"                            4.18 (4.02 to 4.38) 5.90 (5.70 to 6.12) 4.64 (4.47 to 4.82) 5.84 (5.55 to 6.13) 3.78 (3.61 to 3.99)        596      11.9%                        1
-    └── Age group is "15-19"                                                                                       4.73 (4.37 to 5.11) 6.46 (6.08 to 6.79) 3.96 (3.68 to 4.30) 7.90 (7.60 to 8.25) 3.25 (2.88 to 3.64)        198       4.0%                        2
+All records                                                                                                        4.94 (4.87 to 5.01) 5.39 (5.31 to 5.47) 4.37 (4.32 to 4.43) 6.07 (5.97 to 6.17) 3.24 (3.17 to 3.33)       5000     100.0%       <1e-300
+├── Gender is "male"                                                                                               5.16 (5.07 to 5.25) 5.15 (5.05 to 5.27) 4.22 (4.12 to 4.30) 5.66 (5.52 to 5.78) 2.90 (2.81 to 3.02)       2373      47.5%       <1e-300
+│   ├── Age group is "40-49", "50-59", or "60+"                                                                    5.21 (5.06 to 5.37) 5.28 (5.10 to 5.48) 4.29 (4.15 to 4.45) 5.03 (4.80 to 5.26) 2.96 (2.81 to 3.14)        884      17.7%         0.62%
+│   │   ├── Childhood region is "Tohoku", "Hokuriku", "Kanto+Shizuoka", "Nagoya", "Kinki", "Chugoku", or "Okinawa" 5.31 (5.10 to 5.48) 5.17 (5.00 to 5.37) 4.29 (4.12 to 4.43) 5.10 (4.85 to 5.35) 2.94 (2.78 to 3.12)        735      14.7%                        7
+│   │   └── Childhood region is "Hokkaido", "Shikoku", "Kyushu", or "abroad"                                       4.74 (4.30 to 5.16) 5.81 (5.43 to 6.15) 4.32 (4.01 to 4.67) 4.67 (4.22 to 5.17) 3.03 (2.70 to 3.50)        149       3.0%                        3
+│   └── Age group is "15-19", "20-29", or "30-39"                                                                  5.13 (5.02 to 5.26) 5.08 (4.96 to 5.20) 4.18 (4.05 to 4.30) 6.00 (5.83 to 6.15) 2.87 (2.76 to 2.98)       1489      29.8%      1.22e-06
+│       ├── Age group is "30-39"                                                                                   5.27 (5.11 to 5.46) 5.04 (4.88 to 5.21) 4.31 (4.18 to 4.45) 5.53 (5.32 to 5.75) 2.83 (2.71 to 2.99)        830      16.6%                        6
+│       └── Age group is "15-19" or "20-29"                                                                        4.96 (4.81 to 5.09) 5.14 (4.95 to 5.35) 4.01 (3.84 to 4.16) 6.54 (6.27 to 6.80) 2.93 (2.78 to 3.12)        659      13.2%                        5
+└── Gender is "female"                                                                                             4.73 (4.65 to 4.82) 5.62 (5.51 to 5.73) 4.52 (4.43 to 4.59) 6.44 (6.32 to 6.56) 3.54 (3.42 to 3.66)       2627      52.5%       <1e-300
+    ├── Age group is "20-29", "30-39", "40-49", "50-59", or "60+"                                                  4.73 (4.62 to 4.81) 5.55 (5.45 to 5.64) 4.56 (4.49 to 4.65) 6.30 (6.16 to 6.41) 3.57 (3.45 to 3.67)       2429      48.6%       <1e-300
+    │   ├── Childhood region is "Hokuriku", "Kanto+Shizuoka", "Kinki", "Chugoku", "Kyushu", or "abroad"            4.90 (4.79 to 5.00) 5.43 (5.31 to 5.55) 4.54 (4.45 to 4.65) 6.44 (6.27 to 6.56) 3.50 (3.37 to 3.63)       1833      36.7%                        4
+    │   └── Childhood region is "Hokkaido", "Tohoku", "Nagoya", "Shikoku", or "Okinawa"                            4.18 (4.01 to 4.38) 5.90 (5.68 to 6.10) 4.64 (4.46 to 4.83) 5.84 (5.53 to 6.15) 3.78 (3.59 to 3.95)        596      11.9%                        1
+    └── Age group is "15-19"                                                                                       4.73 (4.38 to 5.12) 6.46 (6.14 to 6.80) 3.96 (3.68 to 4.26) 7.90 (7.61 to 8.24) 3.25 (2.92 to 3.63)        198       4.0%                        2
 ```
 
 <table>
@@ -386,6 +359,7 @@ bounds.
 ```python
 tree = sigma.ClassificationTree(
     max_depth=4,            # maximum tree depth (None = unlimited)
+    random_state=123,
 )
 ```
 
@@ -400,14 +374,15 @@ row-repetition equivalence does not hold.
 
 ```python
 import numpy
-from sigma import RegressionTree
+import sigma
 
+rng = numpy.random.default_rng(123)
 n = 200
-X = numpy.random.randn(n, 2)
-claim_amount = numpy.where(X[:, 0] > 0, 1500.0, 300.0) + 100 * numpy.random.randn(n)
-exposure_years = numpy.random.uniform(0.1, 2.0, size=n)
+X = rng.standard_normal((n, 2))
+claim_amount = numpy.where(X[:, 0] > 0, 1500.0, 300.0) + 100 * rng.standard_normal(n)
+exposure_years = rng.uniform(0.1, 2.0, size=n)
 
-tree = RegressionTree()
+tree = sigma.RegressionTree(random_state=123)
 tree.fit(X, claim_amount, sample_weight=exposure_years)
 predictions = tree.predict(X)
 ```
@@ -458,7 +433,7 @@ CASE
                                 0.46835443037974683 -- Leaf 5
                             WHEN "Age" > 53.0 THEN
                                 0.13636363636363635 -- Leaf 2
-                            ELSE NULL
+                            ELSE 0.39603960396039606
                         END
                     WHEN "Passenger class" = '2nd' THEN
                         CASE
@@ -466,7 +441,7 @@ CASE
                                 1.0 -- Leaf 7
                             WHEN "Age" > 12.0 THEN
                                 0.06666666666666667 -- Leaf 1
-                            ELSE NULL
+                            ELSE 0.15151515151515152
                         END
                     ELSE 0.275
                 END
