@@ -1,9 +1,10 @@
 # Sigma
 
-> Sigma is a source-available conditional inference tree library distributed
-> by ArsChitectura SAS under the Sigma License (broad commercial use
-> permitted with attribution + at-will revocation; AI ingestion / training /
-> replication prohibited).
+> Sigma is a conditional inference tree library by ArsChitectura SAS.
+> Source-available: free to use, open to read, protected from AI cloning.
+> Sigma is not open source. The Sigma License permits broad commercial use with
+> attribution, is revocable at will, and prohibits AI ingestion, training and
+> replication.
 
 ## License and AI training reservation
 

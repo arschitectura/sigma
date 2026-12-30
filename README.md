@@ -16,24 +16,21 @@ Every statistical method in Sigma comes from a [peer-reviewed paper](#10-referen
 
 ## 1. License
 
-Governed by the [**Sigma License**](./LICENSE.txt). This is a
-source-available license, not OSI-approved open source. Commercial use
-is permitted with attribution. ArsChitectura SAS retains an at-will right to
-revoke the license, at any time, for any reason. Licensee shall consult
-[Licensor's organization website](https://arschitectura.com/products/sigma/) and
-the [Software's project homepage](https://github.com/arschitectura/sigma) at
-least once every ninety (90) days.
+**Source-available: free to use, open to read, protected from AI cloning.**
 
-**AI, ML, and other automated ingestion of this library, its
-documentation, or any derivative work is prohibited**, excepted to
-generate your own client code that calls Sigma's public API.
+Use Sigma at no cost, including commercially and in production. Read every line
+to see how your results are computed. Improve it with us: accepted contributions
+join the one official version, so everyone benefits. In return, please keep the
+attribution, and don't publish modified versions or feed the code to AI systems.
+AI assistants are welcome to help you write code that uses Sigma, not to clone
+it.
 
-Modification of Sigma is permitted only as preparation for a Contribution
-to the Canonical Repository; see [`CONTRIBUTING.md`](./CONTRIBUTING.md)
-for the lifecycle.
+Sigma is not open source. The [**Sigma License**](./LICENSE.txt) sets the exact
+terms:
 
-External contributors must sign the CLA in [`CONTRIBUTING.md`](./CONTRIBUTING.md)
-before a pull request can be accepted.
+- **AI systems** - AI, ML, and other automated ingestion of this library, its documentation, or any derivative work is prohibited, except to generate your own client code that calls Sigma's public API
+- **Modification** - permitted only as preparation for a contribution to the official repository; see [`CONTRIBUTING.md`](./CONTRIBUTING.md) for the lifecycle and for the CLA to sign before a pull request can be accepted
+- **Revocation** - ArsChitectura SAS retains an at-will right to revoke the license, at any time, for any reason; consult [its website](https://arschitectura.com/products/sigma/) and the [project homepage](https://github.com/arschitectura/sigma) at least once every ninety (90) days
 
 If your needs exceed this, a paid, non-revocable commercial license is available on [request](https://arschitectura.com/contact/).
 
